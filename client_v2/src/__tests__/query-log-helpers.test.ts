@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import intl from 'panel/common/intl';
 import { FILTERING_REASON_TO_QUERY_STATUS, getFilteringReasonsByStatus } from 'panel/helpers/queryLog';
 import { FILTERED_STATUS, SPECIAL_FILTER_ID } from '../helpers/constants';
-import { filterLogsByStatus, getQueryStatusKey } from '../helpers/queryLog';
+import { filterLogsByStatus, getQueryStatusKey, isAdvancedQueryLogFilter } from '../helpers/queryLog';
 import {
     getProtocolName,
     getQueryReasonLabel,
@@ -263,4 +263,25 @@ describe('filterLogsByStatus', () => {
             FILTERED_STATUS.FILTERED_BLACK_LIST,
         ]);
     });
+});
+
+describe('isAdvancedQueryLogFilter', () => {
+    test.each([
+        'domain:ads',
+        '-domain:ads',
+        'Type=AAAA',
+        'time>-1h',
+        'client:192.168.1.10 AND time:-1h AND domain:ads',
+        'ads OR tracker',
+        '(ads)',
+    ])('treats %s as a filter expression', (search) => {
+        expect(isAdvancedQueryLogFilter(search)).toBe(true);
+    });
+
+    test.each(['', 'example.com', '"example.com"', '192.168.1.10', 'fe80::1', 'android', 'order.com'])(
+        'treats %s as a plain search',
+        (search) => {
+            expect(isAdvancedQueryLogFilter(search)).toBe(false);
+        },
+    );
 });

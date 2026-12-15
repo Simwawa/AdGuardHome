@@ -559,6 +559,7 @@
   "query_log_retention": "Log rotation",
   "query_log_rewritten": "Rewritten",
   "query_log_safe_search": "Safe search",
+  "query_log_search_hint": "Use double quotes for exact matches. To combine conditions, use fields such as domain:, client:, time: and type= with AND, OR, NOT and parentheses, for example: client:192.168.1.10 AND time:-1h AND domain:ads",
   "reason_table_header": "Reason",
   "refresh_btn": "Refresh",
   "refresh_statics": "Refresh statistics",

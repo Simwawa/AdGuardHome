@@ -326,3 +326,23 @@ describe('getLogsConfig — configInitialized flag', () => {
         expect(queryLogsState.configInitialized).toBe(true);
     });
 });
+
+describe('queryLogs store filter expressions', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('sends a filter expression as filter and a plain text as search', async () => {
+        (queryLog as any).mockReset();
+        (queryLog as any).mockResolvedValue({ data: [], oldest: '' });
+
+        await setFilteredLogs({ search: 'client:laptop AND time:-1h', status: 'all', reason: 'all' });
+        expect((queryLog as any).mock.calls[0][0]).toMatchObject({ filter: 'client:laptop AND time:-1h' });
+        expect((queryLog as any).mock.calls[0][0]).not.toHaveProperty('search');
+
+        await setFilteredLogs({ search: 'example.com', status: 'all', reason: 'all' });
+        const lastCall = (queryLog as any).mock.calls.at(-1)[0];
+        expect(lastCall).toMatchObject({ search: 'example.com' });
+        expect(lastCall).not.toHaveProperty('filter');
+    });
+});

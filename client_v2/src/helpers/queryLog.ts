@@ -47,3 +47,53 @@ export const filterLogsByStatus = <T extends { reason?: string }>(
 
     return logs.filter((log) => getQueryStatusKey(log.reason) === status);
 };
+
+/**
+ * Fields of the backend query log filter expression. Keep in sync with
+ * filterFields in internal/querylog/filterfields.go.
+ */
+const ADVANCED_FILTER_FIELDS = [
+    'domain',
+    'host',
+    'request',
+    'query',
+    'qh',
+    'client',
+    'ip',
+    'client_ip',
+    'client_id',
+    'cid',
+    'client_name',
+    'name',
+    'type',
+    'qtype',
+    'upstream',
+    'protocol',
+    'proto',
+    'reason',
+    'rule',
+    'service',
+    'answer',
+    'rcode',
+    'response_code',
+    'status',
+    'time',
+    'elapsed',
+    'cached',
+];
+
+const ADVANCED_FILTER_CONDITION = new RegExp(
+    `(^|[\\s(!-])(${ADVANCED_FILTER_FIELDS.join('|')})(:|=|!=|~|!~|<|>)`,
+    'i',
+);
+
+const ADVANCED_FILTER_OPERATOR = /(^|\s)(AND|OR|NOT)(\s|\(|$)|&&|\|\||^\s*\(/;
+
+/**
+ * Returns true if the search box text is a filter expression, such as
+ * `client:192.168.1.10 AND time:-1h AND domain:ads`, rather than a plain
+ * search for a domain or a client. Plain searches, including IPv6 addresses,
+ * keep using the `search` parameter.
+ */
+export const isAdvancedQueryLogFilter = (search: string): boolean =>
+    ADVANCED_FILTER_CONDITION.test(search) || ADVANCED_FILTER_OPERATOR.test(search);

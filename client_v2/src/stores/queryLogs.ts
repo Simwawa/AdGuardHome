@@ -16,6 +16,7 @@ import { normalizeLogs, type NormalizedQueryLogItem } from 'panel/helpers/helper
 import {
     filterLogsByStatus,
     getFilteringReasonsByStatus,
+    isAdvancedQueryLogFilter,
     type QueryStatus,
 } from 'panel/helpers/queryLog';
 import type { GetQueryLogConfigResponse } from 'panel/api/model/getQueryLogConfigResponse';
@@ -101,11 +102,18 @@ const getReasons = (filter?: QueryLogFilter): string[] => {
 };
 
 const fetchLogsWithParams = async (olderThan: string, filter?: QueryLogFilter) => {
+    const search = filter?.search ?? DEFAULT_LOGS_FILTER.search;
     const params: Record<string, string | string[] | number | undefined> = {
-        search: filter?.search ?? DEFAULT_LOGS_FILTER.search,
         older_than: olderThan,
         limit: QUERY_LOGS_PAGE_LIMIT,
     };
+    // A filter expression combines conditions on any fields, so it goes to
+    // the backend as `filter`; a plain text keeps the legacy `search`.
+    if (isAdvancedQueryLogFilter(search)) {
+        params.filter = search;
+    } else {
+        params.search = search;
+    }
     const reasons = getReasons(filter);
     if (reasons.length > 0) {
         params.reason = reasons;

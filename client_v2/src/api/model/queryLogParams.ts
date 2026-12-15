@@ -22,6 +22,10 @@ export type QueryLogParams = {
      */
     search?: string;
     /**
+     * Filter by an expression that combines conditions on the domain, the client, the time and other fields with AND, OR, NOT and parentheses, for example: client:192.168.1.10 AND time:-1h AND domain:ads.  It is applied together with the other filters.
+     */
+    filter?: string;
+    /**
      * Filter by response filtering reason.  Multiple reasons can be provided.
      */
     reason?: FilteringReason[];
