@@ -228,7 +228,9 @@ func (l *queryLog) readEntries(
 ) (entries []*logEntry, oldestNano int64, total int) {
 	for total < params.maxFileScanEntries || params.maxFileScanEntries <= 0 {
 		ent, ts, rErr := l.readNextEntry(ctx, r, params, cache)
-		if rErr == io.EOF {
+		if rErr == io.EOF || params.isPastTimeRange(ts) {
+			// Either the log has ended or no older entry can match the filter,
+			// so report the end of the log.
 			oldestNano = 0
 
 			break

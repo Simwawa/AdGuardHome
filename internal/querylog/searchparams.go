@@ -21,6 +21,15 @@ type searchParams struct {
 	// parameter value.  If not set, disregard it and return any value.
 	olderThan time.Time
 
+	// filterNotBefore is the inclusive lower time bound of filter, if any.
+	// Since log files are read from the newest entry to the oldest one, the
+	// search stops once it reaches older entries.
+	filterNotBefore time.Time
+
+	// filter is the parsed filter expression, if any.  It is applied together
+	// with searchCriteria, so an entry must match both.
+	filter filterNode
+
 	// searchCriteria is a list of search criteria that we use to get filter
 	// results.
 	searchCriteria []searchCriterion
@@ -73,6 +82,10 @@ func (s *searchParams) quickMatch(
 		}
 	}
 
+	if s.filter != nil {
+		return s.filter.quickMatch(ctx, logger, line, findClient) != triFalse
+	}
+
 	return true
 }
 
@@ -90,5 +103,28 @@ func (s *searchParams) match(entry *logEntry) bool {
 		}
 	}
 
-	return true
+	return s.filter == nil || s.filter.match(entry)
+}
+
+// setFilter sets the filter expression of s and its time bounds.  n must not
+// be nil.
+func (s *searchParams) setFilter(n filterNode) {
+	s.filter = n
+	s.filterNotBefore, _ = filterTimeBounds(n)
+}
+
+// filterOrderSlack is how much older than the lower time bound of the filter an
+// entry in a log file must be for the search to stop.  Entries are written
+// when their responses are ready, so they are not strictly ordered by the time
+// of the request.
+const filterOrderSlack = time.Minute
+
+// isPastTimeRange returns true if ts, the time of an entry in a log file in
+// Unix nanoseconds, shows that no older entry can match the filter.
+func (s *searchParams) isPastTimeRange(ts int64) (ok bool) {
+	if s.filterNotBefore.IsZero() || ts == 0 {
+		return false
+	}
+
+	return ts < s.filterNotBefore.Add(-filterOrderSlack).UnixNano()
 }

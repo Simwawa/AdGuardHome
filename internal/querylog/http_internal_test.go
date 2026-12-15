@@ -297,3 +297,71 @@ func TestQuerylog_ParseSearchParams_pagination(t *testing.T) {
 		})
 	}
 }
+
+func TestQuerylog_HandleQueryLog_filter(t *testing.T) {
+	testCases := []struct {
+		name       string
+		query      url.Values
+		wantMsg    string
+		wantHosts  []string
+		wantStatus int
+	}{{
+		name:       "partial_domain",
+		query:      url.Values{"filter": []string{"domain:.org"}},
+		wantStatus: http.StatusOK,
+		wantHosts:  []string{testDomainRewritten, testDomainBlocked, testDomainNotFound},
+	}, {
+		name: "combined",
+		query: url.Values{"filter": []string{
+			"client:192.0.2.1 AND time:-1h AND (domain:blocked OR domain:rewritten)",
+		}},
+		wantStatus: http.StatusOK,
+		wantHosts:  []string{testDomainRewritten, testDomainBlocked},
+	}, {
+		name:       "negation",
+		query:      url.Values{"filter": []string{"NOT domain:blocked"}},
+		wantStatus: http.StatusOK,
+		wantHosts:  []string{testDomainRewritten, testDomainNotFound},
+	}, {
+		name: "with_legacy_params",
+		query: url.Values{
+			"filter": []string{"NOT domain:rewritten"},
+			"reason": []string{filtering.FilteredBlockList.String()},
+		},
+		wantStatus: http.StatusOK,
+		wantHosts:  []string{testDomainBlocked},
+	}, {
+		name:       "no_match",
+		query:      url.Values{"filter": []string{"client:198.51.100.0/24"}},
+		wantStatus: http.StatusOK,
+		wantHosts:  nil,
+	}, {
+		name:       "syntax_error",
+		query:      url.Values{"filter": []string{"domain:blocked OR"}},
+		wantMsg:    "parsing params: filter: at position 18: expected a condition\n",
+		wantStatus: http.StatusBadRequest,
+	}}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			l := newTestQueryLog(t)
+
+			u := (&url.URL{
+				Path:     "/control/querylog",
+				RawQuery: tc.query.Encode(),
+			}).String()
+
+			require.True(t, t.Run("memory", func(t *testing.T) {
+				testSearchAPI(t, l, tc.wantStatus, tc.wantHosts, tc.wantMsg, u)
+			}))
+
+			require.True(t, t.Run("file", func(t *testing.T) {
+				ctx := testutil.ContextWithTimeout(t, testTimeout)
+				err := l.flushLogBuffer(ctx)
+				require.NoError(t, err)
+
+				testSearchAPI(t, l, tc.wantStatus, tc.wantHosts, tc.wantMsg, u)
+			}))
+		})
+	}
+}

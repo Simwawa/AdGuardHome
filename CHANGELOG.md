@@ -36,6 +36,7 @@ NOTE: Add new changes BELOW THIS COMMENT.
 ### Added
 
 - Support for ML-DSA certificates ([#8838]).
+- Query log filter expressions that combine conditions on the domain, the client, the time and other fields with `AND`, `OR`, `NOT` and parentheses, for example `client:192.168.1.10 AND time:-1h AND domain:ads`.  They can be typed into the query log search box and are sent in the new `filter` parameter of the `GET /control/querylog` HTTP API.
 
 ### Fixed
 

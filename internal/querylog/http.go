@@ -374,6 +374,17 @@ func (l *queryLog) parseSearchParams(
 		return nil, err
 	}
 
+	if f := q.Get("filter"); f != "" {
+		var n filterNode
+		n, err = parseFilter(f, time.Now())
+		if err != nil {
+			// Don't wrap the error, because it's informative enough as is.
+			return nil, err
+		}
+
+		p.setFilter(n)
+	}
+
 	return p, nil
 }
 
