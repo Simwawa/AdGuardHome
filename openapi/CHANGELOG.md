@@ -2,6 +2,10 @@
 
 <!-- TODO(a.garipov): Reformat in accordance with the KeepAChangelog spec. -->
 
+## v1.1.0: API changes
+
+- The new `filter` query parameter in the `GET /control/querylog` HTTP API.  It takes an expression that combines conditions on the domain, the client, the time and other fields with `AND`, `OR`, `NOT` and parentheses, for example `client:192.168.1.10 AND time:-1h AND domain:ads`.  See `openapi.yaml` for the syntax.
+
 ## v1.0.3: API changes
 
 - New `"key_type"` value, `"MLDSA"`, is possible in the following HTTP APIs:

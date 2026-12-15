@@ -236,6 +236,58 @@
         'description': 'Filter by domain name or client IP'
         'schema':
           'type': 'string'
+      - 'name': 'filter'
+        'in': 'query'
+        'description': >
+          Filter by an expression that combines conditions with AND, OR, NOT
+          and parentheses.  It is applied together with the "search" and
+          "reason" parameters.  A condition is a field, an operator and a
+          value, for example "domain:ads" or "time>=2026-12-01".  Conditions
+          written one after another are joined with AND, and AND binds tighter
+          than OR.  "!" or "-" before a condition also negates it.  A value
+          with spaces, double quotes or unbalanced parentheses must be put in
+          double quotes.  A value without a field works like the "search"
+          parameter.
+
+
+          String fields are "domain" (also "host", "request", "query"),
+          "client" (IP address, ClientID or name), "ip", "client_id",
+          "client_name", "type", "upstream", "protocol" ("plain", "doh",
+          "dot", "doq" or "dnscrypt"), "reason", "rule", "service", "answer"
+          and "rcode".  Their operators are ":" (contains), "=" and "!="
+          (equals, where "*" is a wildcard), and "~" and "!~" (a regular
+          expression).  The matching is case-insensitive.  For "client" and
+          "ip", ":", "=" and "!=" also take an IP prefix such as
+          "192.168.1.0/24".
+
+
+          The "time" field takes "<", "<=", ">", ">=", "=" and "!=", and ":"
+          with a single time or a range such as "2026-12-01..2026-12-07",
+          where either side may be omitted and the end is inclusive.  A time
+          is an RFC 3339 time, a time without a time zone such as
+          "2026-12-01" or "2026-12-01T10:30", which is in the server's time
+          zone and covers the whole day, minute and so on, "now", or a time
+          relative to now such as "-30m", "-1h" or "-7d".  "time:-1h" selects
+          the last hour.
+
+
+          The "elapsed" field takes a duration such as "100ms" with "<",
+          "<=", ">", ">=", "=" and "!=".  The "status" field takes the values
+          "all", "filtered", "blocked", "blocked_services",
+          "blocked_safebrowsing", "blocked_parental", "whitelisted",
+          "rewritten", "safe_search" and "processed" with ":", "=" and "!=",
+          and the "cached" field takes "true" or "false".
+
+
+          Example: client:192.168.1.10 AND time:2026-12-01..2026-12-02 AND
+          (domain:ads OR domain~^tracker\.) AND NOT status=whitelisted.
+
+
+          An invalid expression results in a 400 Bad Request response that
+          names the position of the error.
+        'schema':
+          'type': 'string'
+          'maxLength': 4096
       - 'name': 'reason'
         'in': 'query'
         'description': >
