@@ -69,12 +69,14 @@ export const Tooltip = (props: Props) => {
     let triggerRef: HTMLDivElement | undefined;
     let contentRef: HTMLDivElement | undefined;
 
-    // On touch devices: tapping outside an open tooltip closes it.
+    // On touch devices: tapping outside an open tooltip closes it.  Tapping or
+    // scrolling inside it keeps it open, and tapping the trigger again closes
+    // it.
     useOutsideDismiss(
         () => isTouch() && tapOpen(),
         () => setTapOpen(false),
-        triggerRef,
-        contentRef,
+        () => triggerRef,
+        () => contentRef,
     );
 
     // Zag.js Tooltip's "disabled" prop only closes an already-open tooltip

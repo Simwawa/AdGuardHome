@@ -1,6 +1,12 @@
+/* The help is taller than a phone screen, so it scrolls inside itself.
+   --available-height is the room between the search box and the edge of the
+   screen, set by the tooltip's positioner; 8px keeps a gap at the edge. */
 .menu {
-    max-height: min(70vh, 560px);
+    max-height: min(calc(var(--available-height, 70vh) - 8px), 560px);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
 }
 
 .help {

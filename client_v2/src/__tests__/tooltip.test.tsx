@@ -101,9 +101,9 @@ describe('Tooltip', () => {
             </Tooltip>
         ));
 
-        const content = screen.getByText('Help text').closest(
-            '[data-part="content"]',
-        ) as HTMLElement;
+        const content = screen
+            .getByText('Help text')
+            .closest('[data-part="content"]') as HTMLElement;
 
         expect(content.style.pointerEvents).toBe('auto');
     });
@@ -115,9 +115,9 @@ describe('Tooltip', () => {
             </Tooltip>
         ));
 
-        const content = screen.getByText('Help text').closest(
-            '[data-part="content"]',
-        ) as HTMLElement;
+        const content = screen
+            .getByText('Help text')
+            .closest('[data-part="content"]') as HTMLElement;
 
         expect(content.style.pointerEvents).toBe('none');
     });
@@ -203,7 +203,7 @@ describe('Tooltip', () => {
             });
         });
 
-        it('does not close on second click (close is outside-tap only)', async () => {
+        it('closes on a second tap of the trigger', async () => {
             render(() => (
                 <Tooltip content="Touch help">
                     <span>Tap me</span>
@@ -214,17 +214,16 @@ describe('Tooltip', () => {
             const content = screen.getByText('Touch help').closest('[data-part="content"]')!;
 
             // Open.
+            fireEvent.pointerDown(trigger);
             fireEvent.click(trigger);
             await waitFor(() => {
                 expect(content.hasAttribute('hidden')).toBe(false);
             });
 
-            // Second tap on trigger — stays open (no toggle).
+            // A tap is a pointerdown and then a click.  The pointerdown is
+            // inside the trigger, so only the click acts, and it closes.
+            fireEvent.pointerDown(trigger);
             fireEvent.click(trigger);
-            expect(content.hasAttribute('hidden')).toBe(false);
-
-            // Outside tap closes.
-            fireEvent.pointerDown(document.body);
             await waitFor(() => {
                 expect(content.hasAttribute('hidden')).toBe(true);
             });
@@ -275,8 +274,36 @@ describe('Tooltip', () => {
 
             // Tap on the link inside the open content.
             fireEvent.pointerDown(screen.getByText('Link inside'));
-            // Should stay open.
+            // Should stay open, also after the state settles.
+            await new Promise((resolve) => setTimeout(resolve, 400));
             expect(contentEl.hasAttribute('hidden')).toBe(false);
+        });
+
+        it('stays open while touching or scrolling plain text inside it', async () => {
+            render(() => (
+                <Tooltip content={<p>Long help text</p>}>
+                    <span>Tap me</span>
+                </Tooltip>
+            ));
+
+            fireEvent.click(screen.getByText('Tap me'));
+
+            const text = screen.getByText('Long help text');
+            const contentEl = text.closest('[data-part="content"]')!;
+            await waitFor(() => {
+                expect(contentEl.hasAttribute('hidden')).toBe(false);
+            });
+
+            // A finger that starts a scroll fires a pointerdown on the text.
+            fireEvent.pointerDown(text, { pointerType: 'touch' });
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            expect(contentEl.hasAttribute('hidden')).toBe(false);
+
+            // A tap outside still closes it.
+            fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+            await waitFor(() => {
+                expect(contentEl.hasAttribute('hidden')).toBe(true);
+            });
         });
     });
 });
