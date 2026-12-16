@@ -7,12 +7,12 @@ import { Input } from 'panel/common/controls/Input';
 import { Button } from 'panel/common/ui/Button';
 import { Icon } from 'panel/common/ui/Icon';
 import { Select } from 'panel/common/controls/Select';
-import { FaqTooltip } from 'panel/common/ui/FaqTooltip';
 import { InlineLoader } from 'panel/common/ui/Loader';
 import { IOption } from 'panel/lib/helpers/utils';
 import { DEBOUNCE_FILTER_TIMEOUT } from 'panel/helpers/constants';
 import { useIsMobile } from 'panel/hooks/useMediaQuery';
 
+import { SearchHelp } from './SearchHelp';
 import s from './Header.module.pcss';
 
 type Props = {
@@ -206,7 +206,7 @@ export const Header = (props: Props) => {
                                     <InlineLoader class={s.searchLoader} />
                                 </Show>
 
-                                <FaqTooltip text={intl.getMessage('query_log_search_hint')} />
+                                <SearchHelp />
                             </div>
                         }
                     />

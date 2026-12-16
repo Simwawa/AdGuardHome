@@ -49,38 +49,59 @@ export const filterLogsByStatus = <T extends { reason?: string }>(
 };
 
 /**
- * Fields of the backend query log filter expression. Keep in sync with
- * filterFields in internal/querylog/filterfields.go.
+ * Fields of the backend query log filter expression, with their aliases. Keep
+ * in sync with filterFields in internal/querylog/filterfields.go; a test checks
+ * that they match.
  */
-const ADVANCED_FILTER_FIELDS = [
-    'domain',
-    'host',
-    'request',
-    'query',
-    'qh',
-    'client',
-    'ip',
-    'client_ip',
-    'client_id',
-    'cid',
-    'client_name',
-    'name',
-    'type',
-    'qtype',
-    'upstream',
-    'protocol',
-    'proto',
-    'reason',
-    'rule',
-    'service',
-    'answer',
-    'rcode',
-    'response_code',
-    'status',
-    'time',
-    'elapsed',
-    'cached',
-];
+export const QUERY_LOG_FILTER_FIELDS = [
+    { name: 'domain', aliases: ['host', 'request', 'query', 'qh'] },
+    { name: 'client', aliases: [] },
+    { name: 'ip', aliases: ['client_ip'] },
+    { name: 'client_id', aliases: ['cid'] },
+    { name: 'client_name', aliases: ['name'] },
+    { name: 'type', aliases: ['qtype'] },
+    { name: 'upstream', aliases: [] },
+    { name: 'protocol', aliases: ['proto'] },
+    { name: 'reason', aliases: [] },
+    { name: 'rule', aliases: [] },
+    { name: 'service', aliases: [] },
+    { name: 'answer', aliases: [] },
+    { name: 'rcode', aliases: ['response_code'] },
+    { name: 'status', aliases: [] },
+    { name: 'time', aliases: [] },
+    { name: 'elapsed', aliases: [] },
+    { name: 'cached', aliases: [] },
+] as const satisfies readonly { name: string; aliases: readonly string[] }[];
+
+export type QueryLogFilterFieldName = (typeof QUERY_LOG_FILTER_FIELDS)[number]['name'];
+
+/**
+ * Values of the status field of the filter expression. Keep in sync with
+ * filteringStatusValues in internal/querylog/deprecated.go.
+ */
+export const QUERY_LOG_FILTER_STATUS_VALUES = [
+    'all',
+    'filtered',
+    'blocked',
+    'blocked_services',
+    'blocked_safebrowsing',
+    'blocked_parental',
+    'whitelisted',
+    'rewritten',
+    'safe_search',
+    'processed',
+] as const;
+
+/**
+ * Values of the protocol field of the filter expression. Keep in sync with
+ * protocolValue in internal/querylog/filterfields.go.
+ */
+export const QUERY_LOG_FILTER_PROTOCOL_VALUES = ['plain', 'doh', 'dot', 'doq', 'dnscrypt'] as const;
+
+const ADVANCED_FILTER_FIELDS: string[] = QUERY_LOG_FILTER_FIELDS.flatMap((field) => [
+    field.name,
+    ...field.aliases,
+]);
 
 const ADVANCED_FILTER_CONDITION = new RegExp(
     `(^|[\\s(!-])(${ADVANCED_FILTER_FIELDS.join('|')})(:|=|!=|~|!~|<|>)`,

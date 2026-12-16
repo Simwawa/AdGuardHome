@@ -56,12 +56,13 @@ Where the code lives:
 - `internal/querylog/filterfields.go`: the fields (`domain`, `client`, `time`, `status` and so on) and how each one matches.
 - `internal/querylog/searchparams.go`, `search.go`, `http.go`: read the parameter, apply it together with the old `search` and `response_status` parameters, and stop reading old log files once entries are older than the filter's start time.
 - `client_v2/src/helpers/queryLog.ts`, `client_v2/src/stores/queryLogs.ts`: the search box sends its text as `filter` when it looks like a filter (it has a field such as `client:` or an `AND`), and as the old `search` otherwise.
-- Tests: `internal/querylog/filterexpr_internal_test.go`, `internal/querylog/http_internal_test.go`, `client_v2/src/__tests__/query-log-helpers.test.ts`, `client_v2/src/__tests__/queryLogStore.test.ts`.
-- Docs: `openapi/openapi.yaml`, `openapi/CHANGELOG.md`, `CHANGELOG.md`, and the search box hint in `client_v2/src/__locales/en.json`.
+- `client_v2/src/components/QueryLog/blocks/Header/SearchHelp.tsx`: the question mark next to the search box.  It shows the syntax, examples, the operators and every field with its aliases, built from the field list in `queryLog.ts`.
+- Tests: `internal/querylog/filterexpr_internal_test.go`, `internal/querylog/http_internal_test.go`, `client_v2/src/__tests__/query-log-helpers.test.ts`, `client_v2/src/__tests__/queryLogStore.test.ts`, `client_v2/src/__tests__/query-log-search-help.test.tsx`, and `client_v2/src/__tests__/query-log-filter-fields.test.ts`, which reads the Go files and fails if the web UI's field list no longer matches them.
+- Docs: `openapi/openapi.yaml`, `openapi/CHANGELOG.md`, `CHANGELOG.md`, and the search box help texts (`query_log_search_hint` and the `query_log_search_help_*` keys) in `client_v2/src/__locales/en.json`.  Only the English text exists; other languages show the English until they're translated.
 
 ### Is anything in the code specific to this setup?
 
-No.  Nothing in the code knows about a network, a machine, a client or a path.  Everything specific to the setup is in the build and install commands, and in the table above.  The `192.168.1.10` in the search box hint and in the docs is a generic example address.
+No.  Nothing in the code knows about a network, a machine, a client or a path.  Everything specific to the setup is in the build and install commands, and in the table above.  The `192.168.1.10` and `iPhone` in the search box help and in the docs are generic examples.
 
 The code does make a few fixed choices that you may want to know about or change:
 
@@ -70,7 +71,7 @@ The code does make a few fixed choices that you may want to know about or change
 | A filter is at most 4096 bytes, 32 levels deep and 64 conditions; a regular expression is at most 1024 bytes | `maxFilterLen`, `maxFilterDepth`, `maxFilterConds` in `filterexpr.go`; `maxFilterRegexpLen` in `filterfields.go` | Stops one request from tying up the server |
 | The search stops at entries more than 1 minute older than the filter's start time | `filterOrderSlack` in `searchparams.go` | Log entries are written when the answer is ready, so they are not in strict time order |
 | A time without a time zone, such as `2026-12-01`, is in the server's time zone | `filterparse.go` | The server is the container: its time zone comes from `/etc/localtime` inside it |
-| The list of field names exists twice | `filterFields` in `filterfields.go` and `ADVANCED_FILTER_FIELDS` in `client_v2/src/helpers/queryLog.ts` | The web UI needs it to tell a filter from a plain search.  If you add a field, add it in both places |
+| The list of field names exists twice | `filterFields` in `filterfields.go` and `QUERY_LOG_FILTER_FIELDS` in `client_v2/src/helpers/queryLog.ts` | The web UI needs it to tell a filter from a plain search and to list the fields in the help.  If you add a field, add it in both places and give it a description in `SearchHelp.tsx` and `en.json`; the web UI tests fail until the lists match |
 
 ## 3. Rebuild on a newer upstream version
 
@@ -138,7 +139,7 @@ To give up and return to where you started, run `git cherry-pick --abort`.
 Where conflicts are likely, and what to do:
 
 - `CHANGELOG.md` and `openapi/CHANGELOG.md`: keep upstream's entries and put the filter entry under the newest heading.
-- `client_v2/src/__locales/en.json`: keep upstream's text and the new `query_log_search_hint` text.
+- `client_v2/src/__locales/en.json`: keep upstream's text and the new `query_log_search_hint` and `query_log_search_help_*` texts.
 - `internal/querylog/searchparams.go`, `search.go`, `http.go`, `client_v2/src/stores/queryLogs.ts`: small edits.  Keep upstream's changes and add the filter lines back.
 
 The new files (`filterparse.go`, `filterexpr.go`, `filterfields.go` and their tests) never conflict, but they may stop compiling if upstream renamed something they use.  The tests in the next step show that.
