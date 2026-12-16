@@ -57,6 +57,7 @@ Where the code lives:
 - `internal/querylog/searchparams.go`, `search.go`, `http.go`: read the parameter, apply it together with the old `search` and `response_status` parameters, and stop reading old log files once entries are older than the filter's start time.
 - `client_v2/src/helpers/queryLog.ts`, `client_v2/src/stores/queryLogs.ts`: the search box sends its text as `filter` when it looks like a filter (it has a field such as `client:` or an `AND`), and as the old `search` otherwise.
 - `client_v2/src/components/QueryLog/blocks/Header/SearchHelp.tsx`: the question mark next to the search box.  It shows the syntax, examples, the operators and every field with its aliases, built from the field list in `queryLog.ts`.
+- `client_v2/src/hooks/useOutsideDismiss.ts`, `client_v2/src/common/ui/Tooltip/Tooltip.tsx`: a fix to upstream's tooltips on phones and tablets.  Before it, any touch, even inside an open tooltip, closed it, so a long help could not be scrolled.  This fix is not specific to the filters; if upstream fixes the same bug, keep upstream's version.
 - Tests: `internal/querylog/filterexpr_internal_test.go`, `internal/querylog/http_internal_test.go`, `client_v2/src/__tests__/query-log-helpers.test.ts`, `client_v2/src/__tests__/queryLogStore.test.ts`, `client_v2/src/__tests__/query-log-search-help.test.tsx`, and `client_v2/src/__tests__/query-log-filter-fields.test.ts`, which reads the Go files and fails if the web UI's field list no longer matches them.
 - Docs: `openapi/openapi.yaml`, `openapi/CHANGELOG.md`, `CHANGELOG.md`, and the search box help texts (`query_log_search_hint` and the `query_log_search_help_*` keys) in `client_v2/src/__locales/en.json`.  Only the English text exists; other languages show the English until they're translated.
 
@@ -140,7 +141,7 @@ Where conflicts are likely, and what to do:
 
 - `CHANGELOG.md` and `openapi/CHANGELOG.md`: keep upstream's entries and put the filter entry under the newest heading.
 - `client_v2/src/__locales/en.json`: keep upstream's text and the new `query_log_search_hint` and `query_log_search_help_*` texts.
-- `internal/querylog/searchparams.go`, `search.go`, `http.go`, `client_v2/src/stores/queryLogs.ts`: small edits.  Keep upstream's changes and add the filter lines back.
+- `internal/querylog/searchparams.go`, `search.go`, `http.go`, `client_v2/src/stores/queryLogs.ts`, `client_v2/src/hooks/useOutsideDismiss.ts`, `client_v2/src/common/ui/Tooltip/Tooltip.tsx`: small edits.  Keep upstream's changes and add the filter lines back.
 
 The new files (`filterparse.go`, `filterexpr.go`, `filterfields.go` and their tests) never conflict, but they may stop compiling if upstream renamed something they use.  The tests in the next step show that.
 
